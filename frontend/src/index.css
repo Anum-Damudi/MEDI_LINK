@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-medical-navy text-slate-100 font-body min-h-screen;
+  background-image: theme('backgroundImage.grid-fade');
+  background-size: 100% 100%, 24px 24px;
+}
+
+.glass {
+  @apply backdrop-blur-xl bg-white/5 border border-white/10 shadow-glass;
+}
+
+.glass-strong {
+  @apply backdrop-blur-2xl bg-white/10 border border-white/15 shadow-glass;
+}
+
+.text-gradient {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-sky-300 via-white to-rose-300;
+}

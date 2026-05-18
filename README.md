@@ -63,9 +63,11 @@ cd backend
 python app.py
 ```
 
-API base URL: `http://localhost:5000`
+Open the frontend at `http://localhost:5000`
 
-CORS is enabled for:
+The API base URL remains `http://localhost:5000/api`
+
+CORS is still configured for external frontend development at:
 
 - `http://localhost:3000` (React)
 - `http://localhost:5173` (Vite)
@@ -156,6 +158,21 @@ All endpoints return JSON:
   "count": 18
 }
 ```
+
+## Frontend (MediLink Website)
+
+The frontend is now served directly by the Flask backend from `backend/templates/index.html` and `backend/static/`.
+
+### Run full stack
+
+Start the backend server and open the integrated UI:
+
+```bash
+cd backend
+python app.py
+```
+
+Open **http://localhost:5000** in your browser.
 
 ## License
 

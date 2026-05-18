@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "hospital_name": "Bhatkal Taluka Government Hospital",
+    "city": "Bhatkal",
+    "specialization": "Government Multi-Specialty",
+    "available_beds": 120,
+    "emergency_service": true,
+    "rating": 3.8,
+    "contact_number": "08385226460",
+    "address": "Sante Market Road, Belalkanda, Bhatkal, Karnataka 581320",
+    "latitude": 13.9856,
+    "longitude": 74.5566,
+    "timings": "24/7"
+  },
+  {
+    "id": 2,
+    "hospital_name": "Welfare Hospital Bhatkal",
+    "city": "Bhatkal",
+    "specialization": "General Healthcare",
+    "available_beds": 80,
+    "emergency_service": true,
+    "rating": 3.7,
+    "contact_number": "+919019330977",
+    "address": "Sultan St, Soosgadi, Bhatkal, Karnataka 581320",
+    "latitude": 13.9872,
+    "longitude": 74.5551,
+    "timings": "24/7"
+  },
+  {
+    "id": 3,
+    "hospital_name": "Life Care Specialty Hospital",
+    "city": "Bhatkal",
+    "specialization": "Multi-Specialty",
+    "available_beds": 60,
+    "emergency_service": true,
+    "rating": 4.5,
+    "contact_number": "+918385992233",
+    "address": "Nawayath Colony, Jali Road, Bhatkal, Karnataka 581320",
+    "latitude": 13.9809,
+    "longitude": 74.5488,
+    "timings": "24/7"
+  },
+  {
+    "id": 4,
+    "hospital_name": "RNS Hospital",
+    "city": "Murdeshwar",
+    "specialization": "General Hospital",
+    "available_beds": 100,
+    "emergency_service": true,
+    "rating": 2.5,
+    "contact_number": "+918385260860",
+    "address": "Murdeshwar, Mavalli, Karnataka 581350",
+    "latitude": 14.0945,
+    "longitude": 74.4845,
+    "timings": "24/7"
+  },
+  {
+    "id": 5,
+    "hospital_name": "SHAMS NOOR HEALTH CARE CENTER",
+    "city": "Bhatkal",
+    "specialization": "Gynecology & General Healthcare",
+    "available_beds": 40,
+    "emergency_service": true,
+    "rating": 4.0,
+    "contact_number": "+917022291386",
+    "address": "KOLA BUILDING, NH 66, Belalkanda, Bhatkal, Karnataka 581320",
+    "latitude": 13.9848,
+    "longitude": 74.5549,
+    "timings": "24/7"
+  }
+]

@@ -5,13 +5,18 @@ Flask application entry point.
 
 import os
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, render_template
 from flask_cors import CORS
 
 import models
 from routes.hospitals import hospitals_bp
 
-app = Flask(__name__)
+app = Flask(
+    __name__,
+    static_folder="static",
+    template_folder="templates",
+    static_url_path="",
+)
 
 # CORS for React (3000) and Vite (5173) frontends
 CORS(
@@ -24,8 +29,14 @@ app.register_blueprint(hospitals_bp, url_prefix="/api")
 
 
 @app.route("/")
+def index():
+    """Render the integrated frontend."""
+    return render_template("index.html")
+
+
+@app.route("/health")
 def health_check():
-    """Root health check for hackathon demos."""
+    """Health check for API diagnostics."""
     return jsonify(
         {
             "success": True,

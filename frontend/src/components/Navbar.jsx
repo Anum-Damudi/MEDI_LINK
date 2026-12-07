@@ -57,6 +57,13 @@ export function Navbar({
               </button>
               <button
                 type="button"
+                onClick={() => onDashboardScroll("facilities")}
+                className="transition hover:text-white"
+              >
+                Facilities
+              </button>
+              <button
+                type="button"
                 onClick={() => onDashboardScroll("medilink")}
                 className="transition hover:text-white"
               >

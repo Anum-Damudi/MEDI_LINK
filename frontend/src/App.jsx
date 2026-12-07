@@ -1,18 +1,22 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Navbar } from "./components/Navbar.jsx";
 import { Hero } from "./components/Hero.jsx";
 import { AuthPage } from "./components/AuthPage.jsx";
 import { EmergencyPopup } from "./components/EmergencyPopup.jsx";
+import { LocationBanner } from "./components/LocationBanner.jsx";
 import { HospitalDashboard } from "./components/HospitalDashboard.jsx";
 import { LiveHospitalsSection } from "./components/LiveHospitalsSection.jsx";
 import { AIRecommendation } from "./components/AIRecommendation.jsx";
 import { AmbulanceMap } from "./components/AmbulanceMap.jsx";
 import { MediLinkLocator } from "./components/MediLinkLocator.jsx";
+import { NearbyFacilities } from "./components/NearbyFacilities.jsx";
 import { EmergencyContacts } from "./components/EmergencyContacts.jsx";
 import { Footer } from "./components/Footer.jsx";
 import { FloatingOrbs } from "./components/FloatingOrbs.jsx";
 import { ECGLoader } from "./components/ECGLoader.jsx";
+import { useGeolocation } from "./hooks/useGeolocation.js";
+import { rankHospitalsByRoute } from "./utils/geo.js";
 import { hospitals as seedHospitals } from "./data/hospitals.js";
 
 const pageVariants = {
@@ -28,10 +32,18 @@ export default function App() {
   const [booting, setBooting] = useState(true);
   const [hospitals, setHospitals] = useState(seedHospitals);
 
+  const geo = useGeolocation({ autoRequest: false });
+
   useEffect(() => {
     const t = setTimeout(() => setBooting(false), 1600);
     return () => clearTimeout(t);
   }, []);
+
+  useEffect(() => {
+    if (view === "platform" && geo.status === "idle") {
+      geo.requestLocation();
+    }
+  }, [view, geo.status, geo.requestLocation]);
 
   useEffect(() => {
     let cancelled = false;
@@ -55,6 +67,11 @@ export default function App() {
       cancelled = true;
     };
   }, []);
+
+  const rankedHospitals = useMemo(() => {
+    if (!geo.position) return hospitals;
+    return rankHospitalsByRoute(hospitals, geo.position.lat, geo.position.lng);
+  }, [hospitals, geo.position]);
 
   const openEmergency = useCallback(() => setEmergencyOpen(true), []);
   const closeEmergency = useCallback(() => setEmergencyOpen(false), []);
@@ -153,8 +170,8 @@ export default function App() {
                     Smart Emergency Healthcare Platform
                   </h1>
                   <p className="mt-2 max-w-xl text-sm text-slate-400">
-                    Live command view — scroll to explore hospital intelligence, AI
-                    routing, ambulance telemetry, and crisis contact orchestration.
+                    GPS-powered route optimization ranks hospitals and emergency facilities
+                    from your live position.
                   </p>
                 </div>
                 <motion.div
@@ -169,11 +186,33 @@ export default function App() {
               </div>
             </section>
 
-            <HospitalDashboard hospitals={hospitals} />
-            <LiveHospitalsSection hospitals={hospitals} />
-            <AIRecommendation hospitals={hospitals} />
-            <AmbulanceMap />
-            <MediLinkLocator />
+            <div className="py-6">
+              <LocationBanner
+                status={geo.status}
+                position={geo.position}
+                error={geo.error}
+                onRequestLocation={geo.requestLocation}
+                rankedCount={rankedHospitals.length}
+              />
+            </div>
+
+            <HospitalDashboard hospitals={hospitals} userLocation={geo.position} />
+            <LiveHospitalsSection
+              rankedHospitals={rankedHospitals}
+              userLocation={geo.position}
+            />
+            <AIRecommendation
+              rankedHospitals={rankedHospitals}
+              userLocation={geo.position}
+            />
+            <AmbulanceMap
+              userLocation={geo.position}
+              rankedHospitals={rankedHospitals}
+              geoStatus={geo.status}
+              onRequestLocation={geo.requestLocation}
+            />
+            <NearbyFacilities userLocation={geo.position} hospitals={hospitals} />
+            <MediLinkLocator hospitals={hospitals} userLocation={geo.position} />
             <EmergencyContacts />
             <Footer />
           </motion.main>

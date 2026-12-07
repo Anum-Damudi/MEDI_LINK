@@ -1,9 +1,8 @@
 import { motion } from "framer-motion";
+import { formatDistance, formatEta } from "../utils/geo.js";
 
-export function LiveHospitalsSection({ hospitals, id = "hospitals" }) {
-  const nearby = [...hospitals]
-    .sort((a, b) => b.rating - a.rating)
-    .slice(0, 4);
+export function LiveHospitalsSection({ rankedHospitals = [], userLocation, id = "hospitals" }) {
+  const nearby = rankedHospitals.slice(0, 4);
 
   return (
     <section id={id} className="border-y border-white/5 bg-slate-950/40 py-16">
@@ -19,11 +18,14 @@ export function LiveHospitalsSection({ hospitals, id = "hospitals" }) {
               Live mesh
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold text-white md:text-4xl">
-              Nearby hospitals — ranked by readiness
+              {userLocation
+                ? "Nearest hospitals — GPS optimized"
+                : "Nearby hospitals — ranked by readiness"}
             </h2>
             <p className="mt-2 max-w-xl text-sm text-slate-400">
-              Cards pulse with admission velocity, cath lab occupancy, and blood
-              product inventory deltas pulled from your regional HIE.
+              {userLocation
+                ? "Sorted by emergency route score combining your live position, drive time, beds, and specialist coverage."
+                : "Enable location to rank by optimized driving routes from your position."}
             </p>
           </div>
           <div className="glass inline-flex items-center gap-2 self-start rounded-full px-3 py-1 text-[11px] font-medium text-emerald-200 md:self-auto">
@@ -31,7 +33,7 @@ export function LiveHospitalsSection({ hospitals, id = "hospitals" }) {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
             </span>
-            Streaming FHIR bundles · 1s refresh
+            {userLocation ? "Geolocation active" : "Awaiting GPS"}
           </div>
         </motion.div>
 
@@ -61,6 +63,11 @@ export function LiveHospitalsSection({ hospitals, id = "hospitals" }) {
                   {h.specialization}
                 </span>
               </div>
+              {h.distanceKm != null ? (
+                <p className="relative mt-3 font-mono text-sm text-emerald-300">
+                  {formatDistance(h.distanceKm)} · ETA {formatEta(h.etaMinutes)}
+                </p>
+              ) : null}
               <div className="relative mt-4 flex items-center gap-3">
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800">
                   <motion.div
@@ -75,7 +82,9 @@ export function LiveHospitalsSection({ hospitals, id = "hospitals" }) {
                   />
                 </div>
                 <span className="text-xs font-mono text-slate-300">
-                  {(h.rating * 11 + i * 3).toFixed(0)}% load
+                  {h.routeScore != null
+                    ? `Score ${h.routeScore.toFixed(1)}`
+                    : `${(h.rating * 11 + i * 3).toFixed(0)}% load`}
                 </span>
               </div>
               <p className="relative mt-3 text-xs text-slate-400">

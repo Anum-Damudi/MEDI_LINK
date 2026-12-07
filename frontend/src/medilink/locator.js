@@ -20,7 +20,7 @@ const CONFIG = {
   },
 };
 
-const HOSPITALS = [
+const DEFAULT_HOSPITALS = [
   {
     id: "h1",
     name: "Welfare Hospital Bhatkal",
@@ -220,10 +220,13 @@ function escapeHtml(str) {
 
 /**
  * @param {HTMLElement} root
+ * @param {{ hospitals?: Array, userPosition?: { lat: number, lng: number } }} [options]
  * @returns {{ destroy: () => void }}
  */
-export function mountMediLinkLocator(root) {
+export function mountMediLinkLocator(root, options = {}) {
   const dom = getDom(root);
+  const hospitalData =
+    options.hospitals?.length > 0 ? options.hospitals : DEFAULT_HOSPITALS;
   const state = {
     userPosition: null,
     map: null,
@@ -405,7 +408,7 @@ export function mountMediLinkLocator(root) {
 
     const { lat, lng } = state.userPosition;
 
-    const withDistance = HOSPITALS.map((hospital) => ({
+    const withDistance = hospitalData.map((hospital) => ({
       hospital,
       distanceKm: calculateDistanceKm(lat, lng, hospital.lat, hospital.lng),
     })).sort((a, b) => a.distanceKm - b.distanceKm);
@@ -413,7 +416,7 @@ export function mountMediLinkLocator(root) {
     const visible = getFilteredHospitals(withDistance);
     const visibleIds = new Set(visible.map((v) => v.hospital.id));
 
-    HOSPITALS.forEach((hospital) => {
+    hospitalData.forEach((hospital) => {
       if (visibleIds.has(hospital.id)) {
         const item = visible.find((v) => v.hospital.id === hospital.id);
         upsertHospitalMarker(hospital, item.distanceKm);
@@ -430,8 +433,17 @@ export function mountMediLinkLocator(root) {
     showLoading(dom);
 
     try {
-      const position = await requestUserLocation();
-      const { latitude: lat, longitude: lng } = position.coords;
+      let lat;
+      let lng;
+
+      if (options.userPosition?.lat != null && options.userPosition?.lng != null) {
+        lat = options.userPosition.lat;
+        lng = options.userPosition.lng;
+      } else {
+        const position = await requestUserLocation();
+        lat = position.coords.latitude;
+        lng = position.coords.longitude;
+      }
 
       state.userPosition = { lat, lng };
       showLocator(dom);

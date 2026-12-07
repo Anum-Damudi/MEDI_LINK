@@ -1,16 +1,27 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { cities, specs } from "../data/hospitals.js";
+import {
+  formatDistance,
+  formatEta,
+  getGoogleDirectionsUrl,
+  rankHospitalsByRoute,
+} from "../utils/geo.js";
 
-export function HospitalDashboard({ hospitals, id = "dashboard" }) {
+export function HospitalDashboard({
+  hospitals,
+  userLocation,
+  id = "dashboard",
+}) {
   const [city, setCity] = useState("All");
   const [spec, setSpec] = useState("All");
   const [minBeds, setMinBeds] = useState(0);
   const [ambulanceOnly, setAmbulanceOnly] = useState(false);
   const [emergencyOnly, setEmergencyOnly] = useState(true);
+  const [sortByRoute, setSortByRoute] = useState(true);
 
   const filtered = useMemo(() => {
-    return hospitals.filter((h) => {
+    let list = hospitals.filter((h) => {
       if (city !== "All" && h.city !== city) return false;
       if (spec !== "All" && h.specialization !== spec) return false;
       if (h.available_beds < minBeds) return false;
@@ -18,7 +29,22 @@ export function HospitalDashboard({ hospitals, id = "dashboard" }) {
       if (emergencyOnly && !h.emergency_service) return false;
       return true;
     });
-  }, [hospitals, city, spec, minBeds, ambulanceOnly, emergencyOnly]);
+
+    if (userLocation && sortByRoute) {
+      list = rankHospitalsByRoute(list, userLocation.lat, userLocation.lng);
+    }
+
+    return list;
+  }, [
+    hospitals,
+    city,
+    spec,
+    minBeds,
+    ambulanceOnly,
+    emergencyOnly,
+    userLocation,
+    sortByRoute,
+  ]);
 
   const totals = useMemo(() => {
     return filtered.reduce(
@@ -49,8 +75,8 @@ export function HospitalDashboard({ hospitals, id = "dashboard" }) {
             Hospital operations radar
           </h2>
           <p className="mt-2 max-w-xl text-sm text-slate-400">
-            Filter the live mesh by geography, specialty coverage, surge beds, and
-            rolling ambulance inventory.
+            Filter the live mesh — when GPS is active, hospitals are ranked by optimized
+            emergency routing score (distance + readiness).
           </p>
         </div>
         <div className="glass flex flex-wrap gap-3 rounded-2xl px-4 py-3 text-xs text-slate-300 md:text-sm">
@@ -136,6 +162,17 @@ export function HospitalDashboard({ hospitals, id = "dashboard" }) {
             />
             ER accepting
           </label>
+          {userLocation && (
+            <label className="inline-flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={sortByRoute}
+                onChange={(e) => setSortByRoute(e.target.checked)}
+                className="rounded border-white/30 bg-slate-900 text-emerald-500"
+              />
+              Sort by optimized route
+            </label>
+          )}
         </div>
       </motion.div>
 
@@ -158,6 +195,11 @@ export function HospitalDashboard({ hospitals, id = "dashboard" }) {
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-sky-500/10 via-transparent to-rose-500/10 opacity-0 transition group-hover:opacity-100" />
             <div className="relative flex items-start justify-between gap-3">
               <div>
+                {userLocation && sortByRoute && idx < 3 && (
+                  <span className="mb-1 inline-block rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-300">
+                    Route #{idx + 1}
+                  </span>
+                )}
                 <h3 className="font-display text-lg font-semibold text-white md:text-xl">
                   {h.hospital_name}
                 </h3>
@@ -165,9 +207,16 @@ export function HospitalDashboard({ hospitals, id = "dashboard" }) {
                   {h.city} · {h.specialization}
                 </p>
               </div>
-              <span className="rounded-full bg-amber-400/15 px-2.5 py-1 text-xs font-semibold text-amber-200">
-                ★ {h.rating.toFixed(1)}
-              </span>
+              <div className="flex flex-col items-end gap-1">
+                <span className="rounded-full bg-amber-400/15 px-2.5 py-1 text-xs font-semibold text-amber-200">
+                  ★ {h.rating.toFixed(1)}
+                </span>
+                {h.distanceKm != null && (
+                  <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-200">
+                    {formatDistance(h.distanceKm)} · {formatEta(h.etaMinutes)}
+                  </span>
+                )}
+              </div>
             </div>
             <dl className="relative mt-4 grid grid-cols-3 gap-3 text-center text-[11px] text-slate-400 md:text-xs">
               <div className="rounded-2xl border border-white/10 bg-slate-950/50 py-2">
@@ -191,12 +240,32 @@ export function HospitalDashboard({ hospitals, id = "dashboard" }) {
             </dl>
             <div className="relative mt-4 flex flex-wrap gap-2 text-[11px]">
               <span className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2 py-1 font-medium text-emerald-200">
-                GPS routing ready
+                {userLocation ? "GPS route active" : "GPS routing ready"}
               </span>
               <span className="rounded-full border border-sky-400/30 bg-sky-500/10 px-2 py-1 font-medium text-sky-100">
                 {h.timings}
               </span>
+              {h.routeScore != null && (
+                <span className="rounded-full border border-indigo-400/30 bg-indigo-500/10 px-2 py-1 font-medium text-indigo-200">
+                  Score {h.routeScore.toFixed(1)}
+                </span>
+              )}
             </div>
+            {userLocation && h.latitude != null && (
+              <a
+                href={getGoogleDirectionsUrl(
+                  userLocation.lat,
+                  userLocation.lng,
+                  h.latitude,
+                  h.longitude
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="relative mt-4 block w-full rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 py-2 text-center text-xs font-semibold text-white"
+              >
+                Get optimized directions
+              </a>
+            )}
           </motion.article>
         ))}
       </div>

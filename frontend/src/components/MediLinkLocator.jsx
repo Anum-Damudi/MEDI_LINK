@@ -1,22 +1,33 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useMemo } from "react";
 import { motion } from "framer-motion";
 import "leaflet/dist/leaflet.css";
 import "../medilink/locator.css";
 import { mountMediLinkLocator } from "../medilink/locator.js";
+import { toMediLinkHospital } from "../utils/geo.js";
 
 /**
- * Embeds your Documents MediLink UI (index structure + script logic + styles)
- * inside the Smart Emergency platform. Geolocation + Leaflet run in-page.
+ * Embeds MediLink locator using the same hospital network + shared GPS from the platform.
  */
-export function MediLinkLocator({ id = "medilink" }) {
+export function MediLinkLocator({ id = "medilink", hospitals = [], userLocation }) {
   const rootRef = useRef(null);
+
+  const mediLinkHospitals = useMemo(
+    () =>
+      hospitals
+        .filter((h) => (h.latitude ?? h.lat) != null && (h.longitude ?? h.lng) != null)
+        .map(toMediLinkHospital),
+    [hospitals]
+  );
 
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return undefined;
-    const api = mountMediLinkLocator(el);
+    const api = mountMediLinkLocator(el, {
+      hospitals: mediLinkHospitals,
+      userPosition: userLocation,
+    });
     return () => api.destroy();
-  }, []);
+  }, [mediLinkHospitals, userLocation]);
 
   return (
     <section id={id} className="mx-auto max-w-6xl px-4 py-12 md:px-6">
